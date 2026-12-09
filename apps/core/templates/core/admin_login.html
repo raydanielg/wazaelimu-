@@ -1,0 +1,231 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Admin login" %} | WazaElimu+{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
+  {{ form.media }}
+  <style>
+    body.login {
+      min-height: 100vh;
+      background: #f5f7f4;
+      color: #20352d;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    body.login #container {
+      width: min(100% - 32px, 440px);
+      min-width: 0;
+      margin: clamp(24px, 9vh, 76px) auto;
+      overflow: hidden;
+      border: 1px solid #e1e8e1;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 18px 48px #20352d12;
+    }
+    body.login #header {
+      height: auto;
+      justify-content: flex-start;
+      padding: 24px 30px;
+      border-bottom: 1px solid #e8eee8;
+      background: #fff;
+    }
+    body.login #branding {
+      width: 100%;
+    }
+    body.login #site-name {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    body.login #site-name a {
+      color: #092e20;
+    }
+    body.login #content {
+      float: none;
+      width: auto;
+      margin: 0;
+      padding: 30px;
+    }
+    .login-intro {
+      margin-bottom: 26px;
+    }
+    .login-eyebrow {
+      margin: 0 0 12px;
+      color: #28734f;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .login-intro h1 {
+      margin: 0;
+      color: #20352d;
+      font-size: 1.7rem;
+      font-weight: 650;
+      letter-spacing: -0.04em;
+    }
+    .login-intro p:last-child {
+      margin: 8px 0 0;
+      color: #617168;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+    #login-form .form-row {
+      padding: 0;
+      margin: 0 0 18px;
+    }
+    #login-form .form-row label {
+      margin-bottom: 7px;
+      color: #334a3e;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    #login-form .form-row input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #d9e3da;
+      border-radius: 4px;
+      background: #fff;
+      color: #20352d;
+      font: inherit;
+      font-size: 0.95rem;
+      box-shadow: none;
+    }
+    #login-form .form-row input:focus {
+      border-color: #28734f;
+      outline: 3px solid #6ddcbd55;
+    }
+    #login-form .submit-row {
+      padding: 0;
+      margin: 22px 0 0;
+      text-align: left;
+    }
+    #login-form .submit-row input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid #092e20;
+      border-radius: 4px;
+      background: #092e20;
+      color: #fff;
+      font: inherit;
+      font-size: 0.93rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 150ms ease;
+    }
+    #login-form .submit-row input:hover {
+      background: #164b36;
+      transform: translateY(-1px);
+    }
+    .admin-note {
+      margin: 22px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid #e8eee8;
+      color: #617168;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .admin-note a {
+      color: #28734f;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .admin-note a:hover {
+      text-decoration: underline;
+    }
+    .login .errornote,
+    #login-form .errorlist {
+      border-radius: 4px;
+      color: #8b2525;
+    }
+    @media (max-width: 480px) {
+      body.login #container {
+        margin: 20px auto;
+      }
+      body.login #header {
+        padding: 20px 22px;
+      }
+      body.login #content {
+        padding: 24px 22px;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block branding %}
+  <div id="site-name"><a href="/">WazaElimu+</a></div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main">
+    <header class="login-intro">
+      <p class="login-eyebrow">Staff access</p>
+      <h1>Admin sign in</h1>
+      <p>Sign in to manage the WazaElimu+ learning platform.</p>
+    </header>
+
+    {% if form.errors and not form.non_field_errors %}
+      <p class="errornote">
+        {% blocktranslate count counter=form.errors.items|length %}
+          Please correct the error below.
+        {% plural %}
+          Please correct the errors below.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+        <p class="errornote">{{ error }}</p>
+      {% endfor %}
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <p class="errornote">
+        {% blocktranslate trimmed %}
+          You are authenticated as {{ username }}, but are not authorized to
+          access this page. Sign in with an administrator account.
+        {% endblocktranslate %}
+      </p>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+      <div class="form-row">
+        {{ form.username.errors }}
+        {{ form.username.label_tag }}
+        {{ form.username }}
+      </div>
+      <div class="form-row">
+        {{ form.password.errors }}
+        {{ form.password.label_tag }}
+        {{ form.password }}
+        <input type="hidden" name="next" value="{{ next }}">
+      </div>
+      <div class="submit-row">
+        <input type="submit" value="{% translate 'Log in' %}">
+      </div>
+    </form>
+
+    <p class="admin-note">
+      Authorized administrators only.
+      <a href="/">Back to WazaElimu+</a>
+    </p>
+  </div>
+{% endblock %}

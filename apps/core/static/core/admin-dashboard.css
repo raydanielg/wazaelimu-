@@ -1,0 +1,426 @@
+body.dashboard.waza-control-center {
+  min-height: 100vh;
+  background: #f5f7f4;
+  color: #20352d;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body.dashboard.waza-control-center #container {
+  background: transparent;
+}
+
+body.dashboard.waza-control-center #header {
+  min-height: 56px;
+  padding: 10px 28px;
+  border-bottom: 0;
+  background: #092e20;
+  box-shadow: 0 4px 18px #092e2018;
+}
+
+body.dashboard.waza-control-center #site-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+body.dashboard.waza-control-center #site-name a,
+body.dashboard.waza-control-center #user-tools,
+body.dashboard.waza-control-center #user-tools a {
+  color: #fff;
+}
+
+body.dashboard.waza-control-center #user-tools {
+  font-size: 0.8rem;
+}
+
+body.dashboard.waza-control-center #user-tools a {
+  border-bottom: 1px solid #ffffff70;
+}
+
+body.dashboard.waza-control-center #main {
+  background: transparent;
+}
+
+body.dashboard.waza-control-center #content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 280px);
+  align-items: start;
+  gap: 22px;
+  width: auto;
+  margin: 0;
+  padding: 28px clamp(18px, 3vw, 42px) 40px;
+}
+
+body.dashboard.waza-control-center #content-main,
+body.dashboard.waza-control-center #content-related {
+  float: none;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.waza-dashboard {
+  color: #20352d;
+}
+
+.waza-hero {
+  position: relative;
+  display: flex;
+  min-height: 210px;
+  align-items: end;
+  justify-content: space-between;
+  gap: 30px;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid #164b36;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 92% 10%, #6ddcbd38 0, transparent 30%),
+    linear-gradient(118deg, #092e20, #164b36);
+  color: #fff;
+  box-shadow: 0 18px 42px #092e201a;
+}
+
+.waza-hero::after {
+  position: absolute;
+  top: -82px;
+  right: 12%;
+  width: 220px;
+  height: 220px;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.waza-hero__copy,
+.waza-hero__actions {
+  position: relative;
+  z-index: 1;
+}
+
+.waza-eyebrow {
+  margin: 0 0 9px;
+  color: #28734f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.waza-hero .waza-eyebrow {
+  color: #a8e9d2;
+}
+
+.waza-hero h1 {
+  max-width: 680px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.waza-hero__copy > p:last-child {
+  max-width: 580px;
+  margin: 13px 0 0;
+  color: #d6e8df;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.waza-hero__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 17px;
+}
+
+.waza-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid #ffffff30;
+  border-radius: 4px;
+  background: #ffffff10;
+  color: #f1f8f4;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.waza-status__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8ce0bc;
+  box-shadow: 0 0 0 3px #8ce0bc20;
+}
+
+.waza-site-link {
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.waza-site-link span {
+  margin-left: 5px;
+  color: #a8e9d2;
+}
+
+.waza-site-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.waza-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 30px 0 15px;
+}
+
+.waza-section-heading .waza-eyebrow {
+  margin-bottom: 4px;
+}
+
+.waza-section-heading h2 {
+  margin: 0;
+  color: #20352d;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.waza-area-count {
+  padding: 6px 10px;
+  border: 1px solid #dce7dd;
+  border-radius: 4px;
+  background: #fff;
+  color: #617168;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.waza-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+}
+
+.waza-module {
+  overflow: hidden;
+  border: 1px solid #e1e8e1;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 5px 18px #20352d08;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.waza-module:hover {
+  transform: translateY(-2px);
+  border-color: #b8d4bf;
+  box-shadow: 0 12px 26px #20352d12;
+}
+
+.waza-module__header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 18px 15px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.waza-module__index {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 4px;
+  background: #eef7f0;
+  color: #28734f;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.waza-module__header h3 {
+  margin: 0;
+  color: #20352d;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.waza-module__header p {
+  margin: 4px 0 0;
+  color: #718077;
+  font-size: 0.73rem;
+}
+
+.waza-model-list {
+  margin: 0;
+  padding: 6px 18px 10px;
+  list-style: none;
+}
+
+.waza-model-list li {
+  margin: 0;
+  border-bottom: 1px solid #f0f3f0;
+}
+
+.waza-model-list li:last-child {
+  border-bottom: 0;
+}
+
+.waza-model-list a,
+.waza-model-list__disabled {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #43564b;
+  font-size: 0.79rem;
+  text-decoration: none;
+}
+
+.waza-model-list a:hover {
+  color: #17613e;
+}
+
+.waza-model-list__arrow {
+  color: #82a18d;
+  font-size: 1rem;
+  transition: transform 150ms ease;
+}
+
+.waza-model-list a:hover .waza-model-list__arrow {
+  transform: translateX(3px);
+  color: #28734f;
+}
+
+.waza-model-list__disabled {
+  color: #8a958d;
+}
+
+.waza-empty {
+  padding: 36px;
+  border: 1px solid #e1e8e1;
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+
+.waza-empty h2 {
+  margin: 0;
+  color: #20352d;
+  font-size: 1.1rem;
+}
+
+.waza-empty p {
+  margin: 8px 0 0;
+  color: #617168;
+}
+
+body.dashboard.waza-control-center #content-related .module {
+  overflow: hidden;
+  border: 1px solid #e1e8e1;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 5px 18px #20352d08;
+}
+
+body.dashboard.waza-control-center #recent-actions-module h2 {
+  padding: 15px 17px;
+  border-bottom: 1px solid #edf1ed;
+  background: #fff;
+  color: #20352d;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+body.dashboard.waza-control-center #recent-actions-module h3 {
+  padding: 12px 17px 0;
+  color: #28734f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body.dashboard.waza-control-center #recent-actions-module p,
+body.dashboard.waza-control-center #recent-actions-module .actionlist {
+  padding: 0 17px 15px;
+}
+
+body.dashboard.waza-control-center #recent-actions-module .actionlist {
+  margin: 0;
+}
+
+body.dashboard.waza-control-center #recent-actions-module .actionlist li {
+  padding: 11px 0;
+  border-bottom: 1px solid #f0f3f0;
+  color: #617168;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+body.dashboard.waza-control-center #recent-actions-module .actionlist li:last-child {
+  border-bottom: 0;
+}
+
+body.dashboard.waza-control-center #recent-actions-module .actionlist a {
+  color: #43564b;
+}
+
+body.dashboard.waza-control-center #recent-actions-module .mini {
+  color: #839087;
+}
+
+@media (max-width: 1000px) {
+  body.dashboard.waza-control-center #content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.dashboard.waza-control-center #content-related {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  body.dashboard.waza-control-center #header {
+    padding: 10px 18px;
+  }
+
+  body.dashboard.waza-control-center #content {
+    padding: 18px 14px 28px;
+  }
+
+  .waza-hero {
+    min-height: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 26px 22px;
+  }
+
+  .waza-hero__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waza-module,
+  .waza-model-list__arrow,
+  .waza-site-link {
+    transition: none;
+  }
+}

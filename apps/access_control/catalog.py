@@ -1,0 +1,113 @@
+def perm(code, name, module, resource, action, category="general", sensitive=False, mfa=False, recent=False, system=True):
+    return {
+        "code": code, "name": name, "description": name, "module_code": module,
+        "resource_type": resource, "action": action, "permission_category": category,
+        "is_system": system, "is_sensitive": sensitive, "requires_mfa": mfa,
+        "requires_recent_authentication": recent,
+    }
+
+
+BASELINE_PERMISSIONS = [
+    perm("identity.settings.manage", "Manage own identity settings", "identity", "settings", "manage"),
+    perm("marketplace.resources.view", "View marketplace resources", "marketplace", "resources", "view"),
+    perm("marketplace.orders.create", "Create orders", "marketplace", "orders", "create"),
+    perm("marketplace.orders.cancel", "Cancel own orders", "marketplace", "orders", "cancel"),
+    perm("library.own.view", "View own library", "library", "own", "view"),
+    perm("learning.activity.track", "Track own learning activity", "learning", "activity", "track"),
+    perm("ratings.ratings.create", "Rate eligible resources", "ratings", "ratings", "create"),
+    perm("support.requests.create", "Create support requests", "support", "requests", "create"),
+    perm("content.own_resources.view", "View own creator resources", "content", "own_resources", "view"),
+    perm("content.own_resources.create", "Create own resources", "content", "own_resources", "create"),
+    perm("content.own_resources.update", "Update own draft resources", "content", "own_resources", "update"),
+    perm("content.own_resources.delete", "Delete own draft resources", "content", "own_resources", "delete"),
+    perm("content.own_resources.submit", "Submit own resources for review", "content", "own_resources", "publish"),
+    perm("content.analytics.view", "View own resource analytics", "content", "analytics", "view"),
+    perm("creator.sales.view", "View own sales", "creator", "sales", "view"),
+    perm("creator.earnings.view", "View own earnings", "creator", "earnings", "view"),
+    perm("creator.payouts.create", "Request payouts", "creator", "payouts", "create"),
+    perm("moderation.queue.view", "View assigned review queue", "moderation", "queue", "view"),
+    perm("moderation.decisions.record", "Record moderation decisions", "moderation", "decisions", "create"),
+    perm("content.resources.view", "View resources in scope", "content", "resources", "view"),
+    perm("content.resources.approve", "Approve resources in scope", "content", "resources", "approve", sensitive=True),
+    perm("content.resources.reject", "Reject resources in scope", "content", "resources", "reject", sensitive=True),
+    perm("content.resources.publish", "Publish approved resources", "content", "resources", "publish", sensitive=True),
+    perm("content.resources.suspend", "Suspend resources", "content", "resources", "suspend", sensitive=True),
+    perm("finance.ledger.view", "View financial ledger", "finance", "ledger", "view", sensitive=True),
+    perm("finance.ledger.reconcile", "Reconcile payments", "finance", "ledger", "reconcile", sensitive=True, mfa=True, recent=True),
+    perm("finance.refunds.review", "Review refund requests", "finance", "refunds", "view", sensitive=True),
+    perm("finance.refunds.approve", "Approve refunds", "finance", "refunds", "approve", sensitive=True, mfa=True, recent=True),
+    perm("finance.payouts.review", "Review payouts", "finance", "payouts", "view", sensitive=True),
+    perm("finance.payouts.approve", "Approve payouts", "finance", "payouts", "approve", sensitive=True, mfa=True, recent=True),
+    perm("finance.reports.export", "Export financial reports", "finance", "reports", "export", sensitive=True, mfa=True),
+    perm("finance.commission.configure", "Configure commission", "finance", "commission", "configure", sensitive=True, mfa=True, recent=True),
+    perm("users.users.manage", "Manage authorized users", "users", "users", "manage", sensitive=True),
+    perm("content.categories.manage", "Manage categories", "content", "categories", "manage"),
+    perm("content.policies.manage", "Manage content policies", "content", "policies", "manage", sensitive=True),
+    perm("platform.settings.manage", "Manage platform settings", "platform", "settings", "manage", sensitive=True, mfa=True, recent=True),
+    perm("reporting.reports.view", "View authorized reports", "reporting", "reports", "view"),
+    perm("operations.operations.manage", "Manage operational resources", "operations", "operations", "manage", sensitive=True),
+    perm("access.permissions.view", "View permission registry", "access_control", "permissions", "view"),
+    perm("access.permissions.list", "List permission registry", "access_control", "permissions", "list"),
+    perm("access.permissions.register", "Register permissions", "access_control", "permissions", "create", sensitive=True, mfa=True, recent=True),
+    perm("access.permissions.verify", "Verify permission registry", "access_control", "permissions", "audit"),
+    perm("access.permissions.manage", "Manage permissions", "access_control", "permissions", "manage", sensitive=True, mfa=True, recent=True),
+    perm("access.roles.view", "View roles", "access_control", "roles", "view"),
+    perm("access.roles.list", "List roles", "access_control", "roles", "list"),
+    perm("access.roles.create", "Create custom roles", "access_control", "roles", "create", sensitive=True),
+    perm("access.roles.update", "Update custom roles", "access_control", "roles", "update", sensitive=True),
+    perm("access.roles.activate", "Activate roles", "access_control", "roles", "restore", sensitive=True),
+    perm("access.roles.deactivate", "Deactivate roles", "access_control", "roles", "suspend", sensitive=True),
+    perm("access.roles.clone", "Clone custom roles", "access_control", "roles", "create", sensitive=True),
+    perm("access.roles.assign", "Assign role permissions", "access_control", "role_permissions", "assign", sensitive=True, mfa=True, recent=True),
+    perm("access.roles.revoke", "Remove role permissions", "access_control", "role_permissions", "revoke", sensitive=True, mfa=True, recent=True),
+    perm("access.roles.audit", "View role history", "access_control", "roles", "audit"),
+    perm("access.assignments.view", "View role assignments", "access_control", "assignments", "view"),
+    perm("access.assignments.list", "List role assignments", "access_control", "assignments", "list"),
+    perm("access.assignments.assign", "Assign user roles", "access_control", "assignments", "assign", sensitive=True, recent=True),
+    perm("access.assignments.revoke", "Revoke user roles", "access_control", "assignments", "revoke", sensitive=True, recent=True),
+    perm("access.assignments.suspend", "Suspend user roles", "access_control", "assignments", "suspend", sensitive=True),
+    perm("access.assignments.restore", "Restore suspended roles", "access_control", "assignments", "restore", sensitive=True),
+    perm("access.privileged_roles.assign", "Assign privileged roles", "access_control", "privileged_roles", "assign", sensitive=True, mfa=True, recent=True),
+    perm("access.approvals.view", "View role approvals", "access_control", "approvals", "view"),
+    perm("access.approvals.list", "List role approvals", "access_control", "approvals", "list"),
+    perm("access.approvals.approve", "Approve role assignments", "access_control", "approvals", "approve", sensitive=True, mfa=True, recent=True),
+    perm("access.approvals.reject", "Reject role assignments", "access_control", "approvals", "reject", sensitive=True, mfa=True, recent=True),
+    perm("access.scopes.view", "View scopes", "access_control", "scopes", "view"),
+    perm("access.scopes.list", "List scopes", "access_control", "scopes", "list"),
+    perm("access.scopes.register", "Register scopes", "access_control", "scopes", "create", sensitive=True),
+    perm("access.audit.view", "View authorization audit", "access_control", "audit", "view", sensitive=True),
+    perm("access.audit.list", "List authorization audit", "access_control", "audit", "list", sensitive=True),
+]
+
+CUSTOMER = [
+    "identity.settings.manage", "marketplace.resources.view", "marketplace.orders.create", "marketplace.orders.cancel",
+    "library.own.view", "learning.activity.track", "ratings.ratings.create", "support.requests.create",
+]
+CREATOR = CUSTOMER + [
+    "content.own_resources.view", "content.own_resources.create", "content.own_resources.update", "content.own_resources.delete",
+    "content.own_resources.submit", "content.analytics.view", "creator.sales.view", "creator.earnings.view", "creator.payouts.create",
+]
+REVIEWER = CUSTOMER + [
+    "moderation.queue.view", "moderation.decisions.record", "content.resources.view", "content.resources.approve", "content.resources.reject",
+]
+FINANCE = CUSTOMER + [
+    "finance.ledger.view", "finance.ledger.reconcile", "finance.refunds.review", "finance.refunds.approve",
+    "finance.payouts.review", "finance.payouts.approve", "finance.reports.export",
+]
+ADMINISTRATOR = CUSTOMER + [
+    "users.users.manage", "content.categories.manage", "content.policies.manage", "platform.settings.manage", "reporting.reports.view", "operations.operations.manage",
+    "finance.refunds.approve", "finance.commission.configure", "access.permissions.view", "access.permissions.list", "access.permissions.verify",
+    "access.roles.view", "access.roles.list", "access.roles.create", "access.roles.update", "access.roles.activate", "access.roles.deactivate",
+    "access.roles.clone", "access.roles.assign", "access.roles.revoke", "access.roles.audit", "access.assignments.view", "access.assignments.list",
+    "access.assignments.assign", "access.assignments.revoke", "access.assignments.suspend", "access.assignments.restore",
+    "access.scopes.view", "access.scopes.list", "access.audit.view", "access.audit.list",
+]
+
+SYSTEM_ROLES = [
+    {"code": "student_customer", "name": "Student / Customer", "permissions": CUSTOMER, "display_order": 10},
+    {"code": "creator", "name": "Creator", "permissions": CREATOR, "display_order": 20},
+    {"code": "reviewer_moderator", "name": "Reviewer / Moderator", "permissions": REVIEWER, "display_order": 30, "privileged": True},
+    {"code": "finance_officer", "name": "Finance Officer", "permissions": FINANCE, "display_order": 40, "privileged": True, "mfa": True},
+    {"code": "administrator", "name": "Administrator", "permissions": ADMINISTRATOR, "display_order": 50, "privileged": True, "mfa": True, "recent": True},
+    {"code": "super_administrator", "name": "Super Administrator", "permissions": "__ALL__", "display_order": 60, "privileged": True, "mfa": True, "recent": True},
+]

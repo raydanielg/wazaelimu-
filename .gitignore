@@ -1,0 +1,13 @@
+.venv/
+.venv-py314-backup/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.coverage
+coverage.xml
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+staticfiles/
+postgres-data/

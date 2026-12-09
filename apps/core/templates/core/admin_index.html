@@ -1,0 +1,73 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block title %}WazaElimu+ | Admin control center{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'core/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} waza-control-center{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+  <div id="content-main" class="waza-dashboard">
+    <section class="waza-hero">
+      <div class="waza-hero__copy">
+        <p class="waza-eyebrow">Platform control center</p>
+        <h1>Welcome to WazaElimu+</h1>
+        <p>Manage learning, organizations, creators, and platform operations from one place.</p>
+      </div>
+      <div class="waza-hero__actions">
+        <span class="waza-status"><span class="waza-status__dot"></span>Admin workspace</span>
+        <a class="waza-site-link" href="/">View public site <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
+
+    <header class="waza-section-heading">
+      <div>
+        <p class="waza-eyebrow">Workspace</p>
+        <h2>Platform modules</h2>
+      </div>
+      {% if app_list %}
+        <span class="waza-area-count">{{ app_list|length }} areas</span>
+      {% endif %}
+    </header>
+
+    {% if app_list %}
+      <div class="waza-module-grid">
+        {% for app in app_list %}
+          <section class="waza-module">
+            <header class="waza-module__header">
+              <span class="waza-module__index">{{ forloop.counter|stringformat:"02d" }}</span>
+              <div>
+                <h3>{{ app.name }}</h3>
+                <p>{{ app.models|length }} management tools</p>
+              </div>
+            </header>
+            <ul class="waza-model-list">
+              {% for model in app.models %}
+                <li>
+                  {% if model.admin_url or model.add_url %}
+                    <a href="{{ model.admin_url|default:model.add_url }}">
+                      <span>{{ model.name }}</span>
+                      <span class="waza-model-list__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                  {% else %}
+                    <span class="waza-model-list__disabled">{{ model.name }}</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    {% else %}
+      <section class="waza-empty">
+        <h2>No management areas available</h2>
+        <p>Your account does not currently have access to any admin modules.</p>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}
