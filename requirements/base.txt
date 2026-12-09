@@ -16,5 +16,5 @@ pyotp==2.9.0
 cryptography==43.0.3
 phonenumbers==8.13.55
 Pillow==11.3.0
-pypdf==5.9.0
+pypdf==6.21.4
 boto3==1.40.0
