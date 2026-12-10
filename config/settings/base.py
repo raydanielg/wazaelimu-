@@ -42,6 +42,15 @@ INSTALLED_APPS = [
     "apps.resources",
     "apps.media_management",
     "apps.moderation",
+    "apps.commerce",
+    "apps.payments",
+    "apps.entitlements",
+    "apps.reader_player",
+    "apps.sharing_embedding",
+    "apps.ratings_reviews",
+    "apps.communication_orchestration",
+    "apps.discovery_search",
+    "apps.analytics_bi",
     "apps.core",
 ]
 
@@ -154,7 +163,26 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "120/minute", "user": "600/minute"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "120/minute",
+        "user": "600/minute",
+        "payments_status": "6/minute",
+        "payments_initiation": "12/minute",
+        "payments_webhook": "300/minute",
+        "entitlements_access_check": "10/minute",
+        "reader_session_create": "20/minute",
+        "reader_progress_update": "60/minute",
+        "player_session_create": "20/minute",
+        "player_heartbeat": "60/minute",
+        "sharing_public": "120/minute",
+        "ratings_public": "60/minute",
+        "review_submit": "10/minute",
+        "communication_internal": "60/minute",
+        "discovery_search": "60/minute",
+        "discovery_suggestions": "120/minute",
+        "sharing_configuration": "30/minute",
+        "embed_session": "20/minute",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -173,6 +201,17 @@ NOTIFICATION_PROVIDERS = {
     "sms": env("NOTIFICATION_SMS_PROVIDER", default="console"),
     "push": env("NOTIFICATION_PUSH_PROVIDER", default="console"),
 }
+PAYMENTS_COMMERCE_SERVICE_TOKEN = env("PAYMENTS_COMMERCE_SERVICE_TOKEN", default="")
+PAYMENTS_ENVIRONMENT = env(
+    "PAYMENTS_ENVIRONMENT", default="production" if ENVIRONMENT == "production" else "sandbox"
+)
+PAYMENTS_WEBHOOK_MAX_BYTES = env.int("PAYMENTS_WEBHOOK_MAX_BYTES", default=1_048_576)
+PAYMENTS_STATUS_INQUIRY_MIN_INTERVAL_SECONDS = env.int(
+    "PAYMENTS_STATUS_INQUIRY_MIN_INTERVAL_SECONDS", default=30
+)
+PAYMENTS_AMBIGUOUS_ATTEMPT_AGE_SECONDS = env.int(
+    "PAYMENTS_AMBIGUOUS_ATTEMPT_AGE_SECONDS", default=900
+)
 FRONTEND_BASE_URL = env("FRONTEND_BASE_URL", default="http://localhost:3000")
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://127.0.0.1:6379/1")
@@ -180,6 +219,10 @@ CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://127.0.0.1:
 CELERY_TASK_TIME_LIMIT = 60
 CELERY_TASK_SOFT_TIME_LIMIT = 45
 CELERY_WORKER_MAX_TASKS_PER_CHILD = 500
+COMMUNICATION_ORCHESTRATION_MODULE07_HANDOFF_ENABLED = env.bool(
+    "COMMUNICATION_ORCHESTRATION_MODULE07_HANDOFF_ENABLED", default=False
+)
+COMMUNICATION_EVENT_SOURCE_SECRETS = env.dict("COMMUNICATION_EVENT_SOURCE_SECRETS", default={})
 CELERY_BEAT_SCHEDULE = {
     "core-activate-due-maintenance": {
         "task": "apps.core.tasks.configuration_tasks.activate_due_maintenance_task",
@@ -233,6 +276,70 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.media_management.tasks.reconcile_media_processing_jobs_task",
         "schedule": timedelta(minutes=10),
     },
+    "payments-retry-webhooks": {
+        "task": "payments.retry_webhook_events",
+        "schedule": timedelta(minutes=1),
+    },
+    "payments-dispatch-events": {
+        "task": "payments.dispatch_pending_event_outbox",
+        "schedule": timedelta(seconds=30),
+    },
+    "communication-ingest-payment-events": {
+        "task": "communication_orchestration.ingest_payment_events",
+        "schedule": timedelta(minutes=1),
+    },
+    "communication-process-intents": {
+        "task": "communication_orchestration.process_pending_intents",
+        "schedule": timedelta(minutes=1),
+    },
+    "discovery-index-resource-events": {
+        "task": "discovery_search.index_resource_events",
+        "schedule": timedelta(minutes=1),
+    },
+    "analytics-poll-trusted-sources": {
+        "task": "analytics_bi.poll_trusted_sources",
+        "schedule": timedelta(minutes=1),
+    },
+    "analytics-aggregate-recent-days": {
+        "task": "analytics_bi.aggregate_recent_days",
+        "schedule": timedelta(minutes=15),
+    },
+    "analytics-build-trending-snapshots": {
+        "task": "analytics_bi.build_trending_snapshots",
+        "schedule": timedelta(hours=1),
+    },
+    "analytics-calculate-daily-kpis": {
+        "task": "analytics_bi.calculate_daily_kpis",
+        "schedule": timedelta(days=1),
+    },
+    "payments-reconcile-ambiguous": {
+        "task": "payments.reconcile_ambiguous_attempts",
+        "schedule": timedelta(minutes=5),
+    },
+    "entitlements-expire": {
+        "task": "entitlements.expire_due",
+        "schedule": timedelta(minutes=5),
+    },
+    "entitlements-payments-events": {
+        "task": "entitlements.process_payment_events",
+        "schedule": timedelta(seconds=30),
+    },
+    "entitlements-refund-events": {
+        "task": "entitlements.process_refund_events",
+        "schedule": timedelta(seconds=30),
+    },
+    "entitlements-resource-events": {
+        "task": "entitlements.process_resource_events",
+        "schedule": timedelta(seconds=30),
+    },
+    "entitlements-library-projection": {
+        "task": "entitlements.verify_library_projection",
+        "schedule": timedelta(minutes=15),
+    },
+    "reader-player-expire-idle-sessions": {
+        "task": "reader_player.expire_idle_sessions",
+        "schedule": timedelta(minutes=5),
+    },
 }
 
 
@@ -253,6 +360,16 @@ MEDIA_S3_REGION = env("MEDIA_S3_REGION", default="")
 MEDIA_S3_ACCESS_KEY_ID = env("MEDIA_S3_ACCESS_KEY_ID", default="")
 MEDIA_S3_SECRET_ACCESS_KEY = env("MEDIA_S3_SECRET_ACCESS_KEY", default="")
 MEDIA_PROVIDER_WEBHOOK_SECRETS = env.dict("MEDIA_PROVIDER_WEBHOOK_SECRETS", default={})
+
+ENTITLEMENTS_PAYMENTS_SERVICE_TOKEN = env("ENTITLEMENTS_PAYMENTS_SERVICE_TOKEN", default="")
+ENTITLEMENTS_RESOURCES_SERVICE_TOKEN = env("ENTITLEMENTS_RESOURCES_SERVICE_TOKEN", default="")
+ENTITLEMENTS_MEDIA_SERVICE_TOKEN = env("ENTITLEMENTS_MEDIA_SERVICE_TOKEN", default="")
+
+READER_PLAYER_IDLE_SECONDS = env.int("READER_PLAYER_IDLE_SECONDS", default=1800)
+READER_PLAYER_MAX_SESSION_SECONDS = env.int("READER_PLAYER_MAX_SESSION_SECONDS", default=28800)
+SHARING_PUBLIC_BASE_URL = env("SHARING_PUBLIC_BASE_URL", default=FRONTEND_BASE_URL)
+SHARING_EMBED_BASE_URL = env("SHARING_EMBED_BASE_URL", default="")
+SHARING_FALLBACK_IMAGE_URL = env("SHARING_FALLBACK_IMAGE_URL", default="")
 
 LOGGING = {
     "version": 1,

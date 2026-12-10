@@ -258,8 +258,13 @@ class PublicResourceDetailView(Base):
     permission_classes = (AllowAny,)
 
     def get(self, req, pk):
+        resource = get_object_or_404(published_qs(), pk=pk)
+        payload = PublicResourceSerializer(resource).data
+        from apps.ratings_reviews.services.aggregation import RatingAggregationService
+
+        payload["rating_summary"] = RatingAggregationService().public_data(resource.pk)
         return success_response(
-            PublicResourceSerializer(get_object_or_404(published_qs(), pk=pk)).data, request=req
+            payload, request=req
         )
 
 
@@ -279,7 +284,11 @@ class PublicResourceSlugView(Base):
             from django.http import Http404
 
             raise Http404
-        return success_response(PublicResourceSerializer(resource).data, request=req)
+        payload = PublicResourceSerializer(resource).data
+        from apps.ratings_reviews.services.aggregation import RatingAggregationService
+
+        payload["rating_summary"] = RatingAggregationService().public_data(resource.pk)
+        return success_response(payload, request=req)
 
 
 class CreatorResourcesView(Base):

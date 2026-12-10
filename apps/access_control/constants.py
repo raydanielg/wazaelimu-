@@ -21,6 +21,7 @@ APPROVAL_DECISIONS = (
 ACTIONS = (
     "view", "list", "create", "update", "delete", "approve", "reject", "publish", "suspend", "cancel", "track",
     "restore", "assign", "revoke", "export", "manage", "configure", "reconcile", "refund", "audit",
+    "retry",
 )
 SYSTEM_ROLE_CODES = (
     "student_customer", "creator", "reviewer_moderator", "finance_officer", "administrator", "super_administrator",

@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 db.sqlite3
 .env
+.backend.env
 .coverage
 coverage.xml
 .pytest_cache/

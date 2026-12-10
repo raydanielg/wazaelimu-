@@ -3,6 +3,7 @@ from datetime import UTC
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
+from django.utils.http import content_disposition_header
 from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
@@ -315,7 +316,13 @@ class AssetAccessView(AssetDetailView):
         if role == "original":
             require(req, "media.assets.protected_delivery")
         result = MediaDeliveryService().issue_access(
-            req.user, asset, role=role, rendition_id=req.data.get("rendition_id"), context=req
+            req.user,
+            asset,
+            role=role,
+            rendition_id=req.data.get("rendition_id"),
+            context=req,
+            resource_id=req.data.get("resource_id"),
+            resource_version_id=req.data.get("resource_version_id"),
         )
         return success_response(result, status_code=201, request=req)
 
@@ -349,8 +356,11 @@ class DeliveryView(BaseMediaAPIView):
     def get(self, req, token):
         # The token itself is user-bound; an authenticated request is preferred but
         # the cryptographic token is the delivery credential for media clients.
-        asset, obj = MediaDeliveryService().resolve_token(
-            token, user=req.user if req.user.is_authenticated else None
+        asset, obj, payload = MediaDeliveryService().resolve_token(
+            token,
+            user=req.user if req.user.is_authenticated else None,
+            context=req,
+            include_payload=True,
         )
         adapter = StorageService().adapter(obj.storage_provider)
         fh = adapter.open_object(obj.private_object_key)
@@ -362,7 +372,11 @@ class DeliveryView(BaseMediaAPIView):
         )
         response["Content-Length"] = obj.size_bytes
         response["Cache-Control"] = "private, no-store"
-        response["Content-Disposition"] = f'attachment; filename="{asset.display_filename}"'
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Disposition"] = content_disposition_header(
+            as_attachment=payload.get("role") != "read",
+            filename=asset.display_filename,
+        )
         return response
 
 

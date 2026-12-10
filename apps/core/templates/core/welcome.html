@@ -246,7 +246,11 @@
         WazaElimu+ brings learners and educators together through better
         learning opportunities.
       </p>
-      <p>You are seeing this page because DEBUG=True is enabled in development.</p>
+      {% if debug_mode %}
+        <p>You are seeing this page because DEBUG=True is enabled in development.</p>
+      {% else %}
+        <p>The production backend is running with DEBUG=False.</p>
+      {% endif %}
       <span class="logo">WazaElimu+</span>
       <nav class="actions" aria-label="Quick links">
         <a class="button button-primary" href="{% url 'docs' %}">Docs</a>

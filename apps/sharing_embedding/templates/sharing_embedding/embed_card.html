@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <meta name="description" content="{{ description }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <style>
+      :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; }
+      body { margin: 0; padding: 1rem; background: #f4f1e8; color: #18332c; }
+      article { border: 1px solid #c9d1c5; border-radius: 12px; background: #fffdf8; padding: 1.2rem; }
+      h1 { margin: 0 0 .5rem; font-size: 1.25rem; }
+      p { margin: 0 0 1rem; line-height: 1.5; }
+      a { color: #174d3b; font-weight: 700; }
+      .creator { color: #5a655e; font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <article>
+      <h1>{{ title }}</h1>
+      {% if creator %}<p class="creator">{{ creator }}</p>{% endif %}
+      {% if description %}<p>{{ description }}</p>{% endif %}
+      <a href="{{ canonical_url }}" target="_blank" rel="noopener noreferrer">View resource</a>
+    </article>
+  </body>
+</html>

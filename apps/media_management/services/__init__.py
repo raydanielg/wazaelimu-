@@ -788,7 +788,16 @@ class MediaAccessPolicy:
 class MediaDeliveryService:
     token_salt = "media-management-delivery"  # noqa: S105 - signing salt, not a credential
 
-    def issue_access(self, actor, asset, role="original", rendition_id=None, context=None):
+    def issue_access(
+        self,
+        actor,
+        asset,
+        role="original",
+        rendition_id=None,
+        context=None,
+        resource_id=None,
+        resource_version_id=None,
+    ):
         if asset.lifecycle_status != "ready" or asset.security_status != "clean":
             audit_access(actor, asset, "delivery.denied", "denied", "asset_not_ready")
             raise PermissionDenied("Media asset is not ready for delivery.")
@@ -797,16 +806,37 @@ class MediaDeliveryService:
         ).exists():
             audit_access(actor, asset, "delivery.denied", "denied", "quarantined")
             raise PermissionDenied("Quarantined media cannot be delivered.")
-        obj = None
-        if role == "original":
-            from apps.notifications.adapters.authorization.module_03_adapter import (
-                Module03AuthorizationAdapter,
-            )
+        from apps.media_management.adapters.entitlements import EntitlementsDeliveryAdapter
 
-            trusted = Module03AuthorizationAdapter().has_permission(
-                actor, "media.assets.protected_delivery", context
-            )
-            if not MediaAccessPolicy().can_access_original(actor, asset, trusted):
+        entitlement_decision = EntitlementsDeliveryAdapter().authorize(
+            user=actor,
+            asset=asset,
+            role=role,
+            resource_id=resource_id,
+            resource_version_id=resource_version_id,
+        ) if role in {"original", "download", "stream", "video", "audio", "embed", "read"} else {
+            "mapped": False
+        }
+        if entitlement_decision.get("mapped") and not entitlement_decision.get("allowed"):
+            audit_access(actor, asset, "delivery.denied", "denied", entitlement_decision["reason_code"])
+            raise PermissionDenied("Resource entitlement does not authorize this delivery.")
+        if role == "read" and not entitlement_decision.get("mapped"):
+            audit_access(actor, asset, "delivery.denied", "denied", "resource_entitlement_required")
+            raise PermissionDenied("Inline reading requires resource entitlement authorization.")
+        obj = None
+        if role in {"original", "download", "read"}:
+            trusted = False
+            if not entitlement_decision.get("mapped"):
+                from apps.notifications.adapters.authorization.module_03_adapter import (
+                    Module03AuthorizationAdapter,
+                )
+
+                trusted = Module03AuthorizationAdapter().has_permission(
+                    actor, "media.assets.protected_delivery", context
+                )
+            if not entitlement_decision.get("allowed") and not MediaAccessPolicy().can_access_original(
+                actor, asset, trusted
+            ):
                 audit_access(actor, asset, "delivery.denied", "denied", "protected_original")
                 raise PermissionDenied(
                     "Protected original delivery requires trusted entitlement authorization."
@@ -820,7 +850,7 @@ class MediaDeliveryService:
             )
             if not rendition or not rendition.storage_object:
                 raise ValidationError("Requested rendition is not ready.")
-            if not MediaAccessPolicy().can_read_asset(actor, asset):
+            if not entitlement_decision.get("mapped") and not MediaAccessPolicy().can_read_asset(actor, asset):
                 audit_access(actor, asset, "delivery.denied", "denied", "not_owner")
                 raise PermissionDenied("You are not authorized for this media asset.")
             obj = rendition.storage_object
@@ -829,6 +859,9 @@ class MediaDeliveryService:
             "object_id": str(obj.id),
             "user_id": str(actor.id),
             "role": role,
+            "resource_id": str(entitlement_decision.get("resource_id") or ""),
+            "resource_version_id": str(entitlement_decision.get("resource_version_id") or ""),
+            "protected_entitlement": bool(entitlement_decision.get("mapped")),
         }
         token = signing.dumps(payload, salt=self.token_salt)
         audit_access(actor, asset, "delivery.issued", "allowed", role)
@@ -839,7 +872,7 @@ class MediaDeliveryService:
             "delivery_url": f"/api/v1/media/delivery/{token}/",
         }
 
-    def resolve_token(self, token, user=None):
+    def resolve_token(self, token, user=None, context=None, include_payload=False):
         try:
             payload = signing.loads(
                 token,
@@ -859,4 +892,26 @@ class MediaDeliveryService:
             or asset.security_status != "clean"
         ):
             raise PermissionDenied("Media object is no longer deliverable.")
+        if payload.get("protected_entitlement"):
+            if user is None:
+                from django.contrib.auth import get_user_model
+
+                user = get_user_model().objects.filter(
+                    pk=payload.get("user_id"),
+                    is_active=True,
+                    account_status="active",
+                ).first()
+            from apps.media_management.adapters.entitlements import EntitlementsDeliveryAdapter
+
+            result = EntitlementsDeliveryAdapter().authorize(
+                user=user,
+                asset=asset,
+                role=payload.get("role", "original"),
+                resource_id=payload.get("resource_id"),
+                resource_version_id=payload.get("resource_version_id"),
+            )
+            if not result.get("mapped") or not result.get("allowed"):
+                raise PermissionDenied("Resource access is no longer authorized.")
+        if include_payload:
+            return asset, obj, payload
         return asset, obj

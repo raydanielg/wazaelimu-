@@ -1,0 +1,14 @@
+from apps.core.middleware.request_context_middleware import get_correlation_id
+from apps.core.models import ConfigurationAuditEvent
+
+
+class AuditAdapter:
+    def record(self, *, action, order, actor=None, metadata=None, correlation_id=""):
+        return ConfigurationAuditEvent.objects.create(
+            actor=actor if getattr(actor, "is_authenticated", False) else None,
+            action=action,
+            object_type="commerce_order",
+            object_id=order.order_reference,
+            safe_metadata=metadata or {},
+            correlation_id=correlation_id or get_correlation_id() or "",
+        )
